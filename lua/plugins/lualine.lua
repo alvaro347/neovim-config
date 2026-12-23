@@ -1,67 +1,35 @@
--- lualine: statusline. format/pretty_path/root_name are trimmed ports of LazyVim's helpers.
+-- lualine: statusline.
 local pack = require("config.pack")
 pack.add({ "nvim-lualine/lualine.nvim" })
 
 local icons = require("config.icons")
-local util = require("config.util")
 
 -- PERF: lualine dofile()s its own modules; plain require goes through the vim.loader cache
 require("lualine_require").require = require
 
---- `text` in `hl_group`'s fg/bold/italic inside a lualine component (no group: only escaped)
-local function format(component, text, hl_group)
-  text = text:gsub("%%", "%%%%")
-  if not hl_group then
-    return text
-  end
-  component.hl_cache = component.hl_cache or {}
-  local lualine_hl_group = component.hl_cache[hl_group]
-  if not lualine_hl_group then
-    local utils = require("lualine.utils.utils")
-    local gui = vim.tbl_filter(function(x)
-      return x
-    end, {
-      utils.extract_highlight_colors(hl_group, "bold") and "bold",
-      utils.extract_highlight_colors(hl_group, "italic") and "italic",
-    })
-    lualine_hl_group = component:create_hl({
-      fg = utils.extract_highlight_colors(hl_group, "fg"),
-      gui = #gui > 0 and table.concat(gui, ",") or nil,
-    }, "LV_" .. hl_group)
-    component.hl_cache[hl_group] = lualine_hl_group
-  end
-  return component:format_hl(lualine_hl_group) .. text .. component:get_default_hl()
+--- Name of the file's git repository, nil outside one
+local function repo_name()
+  local root = vim.fs.root(0, ".git")
+  return root and vim.fs.basename(root)
 end
 
---- File path relative to the cwd (else the project root), shortened to 3 parts. The name is
---- bold, or MatchParen-coloured when modified; a lock follows when the buffer is readonly.
-local function pretty_path(self)
-  local path = vim.fn.expand("%:p") --[[@as string]]
-  if path == "" then
+--- Folder of the file inside its git repository (elsewhere from ~), shortened to first/…/last
+local function folder()
+  local file = vim.bo.buftype == "" or vim.bo.filetype == "directory"
+  if not file or vim.api.nvim_buf_get_name(0) == "" then
     return ""
   end
-  path = vim.fs.normalize(path)
-  local cwd = vim.fs.normalize(assert(vim.uv.cwd()))
-  local root = vim.fs.normalize(util.root())
-  if path:find(cwd, 1, true) == 1 then
-    path = path:sub(#cwd + 2)
-  elseif path:find(root, 1, true) == 1 then
-    path = path:sub(#root + 2)
+  local dir = vim.fn.expand("%:p:h")
+  local root = vim.fs.root(0, ".git")
+  dir = root and vim.fs.relpath(root, dir) or vim.fn.fnamemodify(dir, ":~")
+  if dir == "." then
+    return ""
   end
-  local parts = vim.split(path, "/", { plain = true })
-  if #parts > 3 then
-    parts = { parts[1], "…", parts[#parts - 1], parts[#parts] }
+  local parts = vim.split(dir, "/", { plain = true })
+  if #parts > 2 then
+    dir = parts[1] .. "/…/" .. parts[#parts]
   end
-  local name = format(self, table.remove(parts), vim.bo.modified and "MatchParen" or "Bold")
-  local dir = #parts > 0 and format(self, table.concat(parts, "/") .. "/") or ""
-  local readonly = vim.bo.readonly and format(self, " 󰌾 ", "MatchParen") or ""
-  return dir .. name .. readonly
-end
-
---- Name of the project root, or nil when the root is the cwd
-local function root_name()
-  local root = vim.fs.normalize(util.root())
-  return root ~= vim.fs.normalize(assert(vim.uv.cwd())) and vim.fs.basename(root) or nil
+  return (dir:gsub("%%", "%%%%")) .. "/"
 end
 
 --- Statusline theme derived from the current colorscheme, filled with the cursorline bg.
@@ -174,10 +142,10 @@ require("lualine").setup({
     lualine_c = {
       {
         function()
-          return "󱉭 " .. root_name()
+          return "󱉭 " .. repo_name():gsub("%%", "%%%%")
         end,
         cond = function()
-          return root_name() ~= nil
+          return repo_name() ~= nil
         end,
         color = function()
           return { fg = Snacks.util.color("Special") }
@@ -193,11 +161,11 @@ require("lualine").setup({
         },
       },
       { "filetype", icon_only = true, separator = "", padding = { left = 1, right = 0 } },
-      { pretty_path },
+      { folder, separator = "", padding = { left = 1, right = 0 } },
+      { "filename", color = { gui = "bold" }, symbols = { unnamed = "" }, padding = { left = 0, right = 1 } },
       trouble_symbols,
     },
     lualine_x = {
-      Snacks.profiler.status(),
       {
         "diff",
         symbols = { added = icons.git.added, modified = icons.git.modified, removed = icons.git.removed },

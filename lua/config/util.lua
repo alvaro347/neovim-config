@@ -1,9 +1,7 @@
--- Project-root helpers for pickers, terminals and the statusline (what LazyVim.root/pick did).
+-- Project-root helpers for pickers, the file tree, lazygit and terminals.
 local M = {}
 
-local markers = { ".git", "lua" }
-
---- Project root of a buffer: LSP root dir (if the file is inside it), else nearest marker, else cwd.
+--- Project root of a buffer: LSP root dir (if the file is inside it), else the git repository, else cwd.
 ---@param buf? integer
 ---@return string
 function M.root(buf)
@@ -15,7 +13,7 @@ function M.root(buf)
       return dir
     end
   end
-  return vim.fs.root(buf, markers) or assert(vim.uv.cwd()) -- non-file buffers: from the cwd
+  return vim.fs.root(buf, ".git") or assert(vim.uv.cwd()) -- non-file buffers: from the cwd
 end
 
 --- Git root of the current project root (falls back to the project root).

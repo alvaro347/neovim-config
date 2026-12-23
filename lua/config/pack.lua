@@ -104,7 +104,7 @@ function M.lazy(list, on, setup)
   end
 end
 
---- Run `fn` once startup has finished (lazy.nvim's "VeryLazy"), in call order.
+--- Run `fn` once startup has finished (after VimEnter), in call order.
 function M.later(fn)
   local function run()
     try("pack.later", fn)
