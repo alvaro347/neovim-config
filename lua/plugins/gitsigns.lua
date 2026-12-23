@@ -5,6 +5,10 @@ pack.add({ "lewis6991/gitsigns.nvim" })
 -- Set up now: plugin/gitsigns.lua calls setup() at startup anyway, so deferring saved nothing
 -- and left buffers opened at startup racing the deferred on_attach.
 require("gitsigns").setup({
+  -- arrowhead (Nerd Font U+F0DA) instead of the thin default ▁ / ▔
+  signs = { delete = { text = "" }, topdelete = { text = "" } },
+  signs_staged = { delete = { text = "" }, topdelete = { text = "" } },
+  attach_to_untracked = true, -- signs in new files not yet added to git
   on_attach = function(buffer)
     local gs = package.loaded.gitsigns
 
@@ -53,3 +57,23 @@ Snacks.toggle({
     require("gitsigns").toggle_signs(state)
   end,
 }):map("<leader>uG")
+
+Snacks.toggle({
+  name = "Line Blame",
+  get = function()
+    return require("gitsigns.config").config.current_line_blame
+  end,
+  set = function(state)
+    require("gitsigns").toggle_current_line_blame(state)
+  end,
+}):map("<leader>uB")
+
+Snacks.toggle({
+  name = "Word Diff",
+  get = function()
+    return require("gitsigns.config").config.word_diff
+  end,
+  set = function(state)
+    require("gitsigns").toggle_word_diff(state)
+  end,
+}):map("<leader>uW")
