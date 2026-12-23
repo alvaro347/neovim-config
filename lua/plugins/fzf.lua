@@ -62,7 +62,7 @@ end
 -- <c-r> / <a-c> toggle between the project root and the cwd
 config.defaults.actions.files["ctrl-r"] = function(_, ctx)
   local o = vim.deepcopy(ctx.__call_opts)
-  o.root = o.root == false
+  o.root = o.cwd == nil -- pick_open sets cwd only for the project root
   o.cwd = nil
   o.buf = ctx.__CTX.bufnr
   util.pick_open(ctx.__INFO.cmd, o)
