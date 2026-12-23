@@ -1,4 +1,4 @@
--- Options, loaded first from init.lua. Only values that differ from Neovim 0.12's defaults.
+-- Options, loaded first from init.lua. Only values that differ from Neovim 0.13's defaults.
 
 local opt = vim.opt
 opt.autowrite = true

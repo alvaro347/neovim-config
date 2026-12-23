@@ -7,7 +7,7 @@ pack.lazy({ "MeanderingProgrammer/render-markdown.nvim" }, { cmd = "RenderMarkdo
   -- its plugin/ file attaches only the current buffer: attach the markdown buffers opened before too
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
     if vim.api.nvim_buf_is_loaded(buf) then
-      vim.api.nvim_exec_autocmds("FileType", { group = "RenderMarkdown", buffer = buf })
+      vim.api.nvim_exec_autocmds("FileType", { group = "RenderMarkdown", buf = buf })
     end
   end
 end)

@@ -31,7 +31,12 @@ vim.lsp.document_color.enable(false)
 -- All servers: announce file-rename support so <leader>cR (Snacks.rename) can update imports.
 -- blink.cmp adds its completion capabilities on top (blink.cmp/plugin/blink-cmp.lua).
 vim.lsp.config("*", {
-  capabilities = { workspace = { fileOperations = { didRename = true, willRename = true } } },
+  capabilities = {
+    workspace = { fileOperations = { didRename = true, willRename = true } },
+    -- blink.cmp 1.x can't merge CompletionList defaults (applyKind, sent since Neovim 0.13): pyright's items
+    -- lost their documentation. Drop this once blink supports it.
+    textDocument = { completion = { completionList = { applyKindSupport = false } } },
+  },
 })
 
 -- nvim-lspconfig already turns lua_ls inlay hints on (without semicolons)

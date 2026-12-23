@@ -4,8 +4,8 @@
 --   pack.lazy(list, on, setup)  install now; load + setup on the first on.cmd / on.ft, or pack.load(name)
 --   pack.later(fn)              run fn once startup has finished
 --   pack.load_dir("plugins")    require() every lua/plugins/*.lua
--- Drop a plugin: delete its file (or rename it to *.lua_OLD), restart, :PackClean.
--- Commands: :PackUpdate [names], :PackStatus (offline), :PackClean.
+-- Drop a plugin: delete its file (or rename it to *.lua_OLD), restart, :packdel <name>.
+-- Update: :packupdate [names]; what is installed: :packupdate ++offline.
 local M = {}
 
 local seen = {} ---@type table<string, true>     names already given to vim.pack.add()
@@ -126,24 +126,5 @@ function M.load_dir(rel)
     try("Error loading " .. mod, require, mod)
   end
 end
-
-vim.api.nvim_create_user_command("PackUpdate", function(a)
-  vim.pack.update(#a.fargs > 0 and a.fargs or nil)
-end, { nargs = "*", desc = "Fetch plugin updates and review them" })
-vim.api.nvim_create_user_command("PackStatus", function()
-  vim.pack.update(nil, { offline = true })
-end, { desc = "Show installed plugins and revisions (offline)" })
-vim.api.nvim_create_user_command("PackClean", function()
-  local unused = {}
-  for _, p in ipairs(vim.pack.get(nil, { info = false })) do
-    unused[#unused + 1] = not p.active and p.spec.name or nil
-  end
-  if #unused == 0 then
-    return vim.notify("vim.pack: nothing to clean")
-  end
-  if vim.fn.confirm("Delete:\n" .. table.concat(unused, "\n"), "&Yes\n&No", 2) == 1 then
-    vim.pack.del(unused)
-  end
-end, { desc = "Delete plugins that are no longer declared" })
 
 return M

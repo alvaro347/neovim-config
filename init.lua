@@ -1,7 +1,7 @@
--- Neovim 0.12 config on the built-in plugin manager (:h vim.pack).
+-- Neovim 0.13 config on the built-in plugin manager (:h vim.pack).
 --   lua/config/options.lua      options (loaded first)
 --   lua/config/languages.lua    per-language settings: indentation, wrapping, spelling
---   lua/config/pack.lua         helper around vim.pack (add/lazy/later/load_dir, :Pack* commands)
+--   lua/config/pack.lua         helper around vim.pack (add/lazy/later/load_dir)
 --   lua/config/lazy_colors.lua  loads a theme plugin on its first :colorscheme
 --   lua/config/keymaps.lua      general keymaps (plugin keymaps live with the plugin)
 --   lua/config/autocmds.lua     autocmds

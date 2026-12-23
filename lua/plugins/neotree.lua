@@ -20,8 +20,8 @@ local function setup()
     filesystem = {
       bind_to_cwd = false,
       follow_current_file = { enabled = true },
-      -- directories stay netrw's (<leader>pv, `nvim <dir>`, :e <dir>): the default hijack swaps any buffer named
-      -- after a directory for the tree, netrw's own listing too whenever its window is re-entered
+      -- directories stay with Neovim's directory browser (:h dir; <leader>pv, `nvim <dir>`, :e <dir>): the default
+      -- hijack swaps any buffer named after a directory for the tree
       hijack_netrw_behavior = "disabled",
       use_libuv_file_watcher = true,
     },
@@ -67,7 +67,7 @@ end
 pack.later(setup)
 
 -- `nvim <dir>`: hand neo-tree this config before its own BufEnter autocmd (plugin/neo-tree.lua) sees the
--- directory, or it would hijack it with its defaults; netrw lists the directory
+-- directory, or it would hijack it with its defaults
 vim.api.nvim_create_autocmd("BufEnter", {
   group = vim.api.nvim_create_augroup("Neotree_start_directory", { clear = true }),
   desc = "Configure Neo-tree before it sees a directory",

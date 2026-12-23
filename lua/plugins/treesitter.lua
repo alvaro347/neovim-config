@@ -48,8 +48,7 @@ end)
 
 local group = vim.api.nvim_create_augroup("user_treesitter", { clear = true })
 
--- :PackUpdate changed nvim-treesitter: rebuild the parsers whose revision changed (lazy.nvim's
--- `build = ":TSUpdate"`). update() rereads the parser list from disk and runs async.
+-- :packupdate changed nvim-treesitter: rebuild the parsers whose revision changed. update() rereads the parser list from disk and runs async.
 vim.api.nvim_create_autocmd("PackChanged", {
   group = group,
   callback = function(ev)

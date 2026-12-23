@@ -95,10 +95,6 @@ map("n", "<leader>cc", "gcc", { remap = true, desc = "Comment Line" })
 map("n", "gco", "o<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add Comment Below" })
 map("n", "gcO", "O<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add Comment Above" })
 
--- plugin manager (was <leader>l -> :Lazy)
-map("n", "<leader>l", "<cmd>PackStatus<cr>", { desc = "Plugins (vim.pack)" })
-map("n", "<leader>L", "<cmd>PackUpdate<cr>", { desc = "Update Plugins (vim.pack)" })
-
 -- new file
 map("n", "<leader>fn", "<cmd>enew<cr>", { desc = "New File" })
 
@@ -160,53 +156,18 @@ map("n", "<leader><tab>[", "<cmd>tabprevious<cr>", { desc = "Previous Tab" })
 -- Own keymaps
 ---------------------------------------------------------------------------
 
--- netrw (neo-tree owns <leader>e): opens the current file's directory; inside netrw it goes back to the buffer
--- netrw was entered from, else to an empty buffer. Buffers by number: unnamed, help and terminal buffers work too.
-local function netrw_return_ok(buf)
-  return buf ~= nil
-    and buf > 0
-    and vim.api.nvim_buf_is_valid(buf)
-    and vim.bo[buf].filetype ~= "netrw"
-    and vim.fn.isdirectory(vim.api.nvim_buf_get_name(buf)) == 0
-end
--- w:pv_origin: the last such buffer the window left, however netrw was entered (<leader>pv, :e <dir>, gf)
-local group = vim.api.nvim_create_augroup("netrw_toggle", { clear = true })
-vim.api.nvim_create_autocmd("BufLeave", {
-  group = group,
-  callback = function(ev)
-    if netrw_return_ok(ev.buf) then
-      vim.w.pv_origin = ev.buf
-    end
-  end,
-})
--- `nvim <dir>`, :e <dir> and gf leave a listed buffer named after the directory next to netrw's own (unlisted)
--- listing: unlist it, or bufferline shows it
-vim.api.nvim_create_autocmd("FileType", {
-  group = group,
-  pattern = "netrw",
-  callback = function()
-    local alt = vim.fn.bufnr("#")
-    if alt > 0 and vim.bo[alt].buflisted and vim.fn.isdirectory(vim.api.nvim_buf_get_name(alt)) == 1 then
-      vim.bo[alt].buflisted = false
-    end
-  end,
-})
+-- Folder of the current file in Neovim's directory browser (:h dir: <CR> opens, - goes up); again: back to the file
 map("n", "<leader>pv", function()
-  if vim.bo.filetype ~= "netrw" then
-    return vim.cmd.Explore()
-  end
-  -- "#" is where :Explore was run from until netrw changes directory; then it is the previous listing. After a
-  -- first :e <dir> or gf it is the directory's own buffer, which would reopen netrw: w:pv_origin is used then.
-  local alt, origin = vim.fn.bufnr("#"), vim.w.pv_origin
-  vim.w.pv_origin = nil
-  if netrw_return_ok(alt) then
-    vim.cmd.buffer(alt)
-  elseif netrw_return_ok(origin) then
-    vim.cmd.buffer(origin)
-  else
-    vim.cmd.enew()
-  end
-end, { desc = "Netrw Toggle" })
+  return vim.bo.filetype == "directory" and "<C-^>" or "<Plug>(nvim-dir-up)"
+end, { expr = true, remap = true, desc = "Folder View Toggle" })
+-- Folders are listed buffers: unlist them, or bufferline shows every visited one
+vim.api.nvim_create_autocmd("User", {
+  group = vim.api.nvim_create_augroup("user_dir_unlisted", { clear = true }),
+  pattern = "DirReadPost",
+  callback = function(ev)
+    vim.bo[ev.buf].buflisted = false
+  end,
+})
 
 -- Move selected lines up and down with J and K
 map("x", "J", move_selection(true), { expr = true, desc = "Move Selection Down" })
