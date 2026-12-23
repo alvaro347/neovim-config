@@ -1,10 +1,9 @@
--- mason: installs LSP servers and tools into stdpath("data")/mason (:Mason, <leader>cm) and puts
+-- mason: installs LSP servers and tools into stdpath("data")/mason (:Mason) and puts
 -- them on PATH. The servers are listed in lua/config/lsp_servers.lua (enabled by plugins/lsp.lua).
 local pack = require("config.pack")
 pack.add({ "mason-org/mason.nvim" })
 
 require("mason").setup()
-vim.keymap.set("n", "<leader>cm", "<cmd>Mason<cr>", { desc = "Mason" })
 
 -- mason package names: the servers, conform's formatters, and the tree-sitter CLI that
 -- nvim-treesitter needs to build parsers

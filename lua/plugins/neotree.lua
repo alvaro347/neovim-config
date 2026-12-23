@@ -1,4 +1,5 @@
--- neo-tree: file explorer (<leader>e / <leader>fe). Needs nui + plenary; icons come from mini.icons.
+-- neo-tree: file explorer (<leader>e, <leader>E for the cwd, <leader>ge for git changes). Needs nui + plenary;
+-- icons come from mini.icons.
 local pack = require("config.pack")
 pack.add({ "MunifTanjim/nui.nvim", "nvim-lua/plenary.nvim", "nvim-neo-tree/neo-tree.nvim" })
 
@@ -86,10 +87,7 @@ local function execute(args)
   end
 end
 -- stylua: ignore start
-vim.keymap.set("n", "<leader>fe", execute(function() return { toggle = true, dir = util.root() } end), { desc = "Explorer NeoTree (Root Dir)" })
-vim.keymap.set("n", "<leader>fE", execute(function() return { toggle = true, dir = vim.uv.cwd() } end), { desc = "Explorer NeoTree (cwd)" })
-vim.keymap.set("n", "<leader>e", "<leader>fe", { desc = "Explorer NeoTree (Root Dir)", remap = true })
-vim.keymap.set("n", "<leader>E", "<leader>fE", { desc = "Explorer NeoTree (cwd)", remap = true })
+vim.keymap.set("n", "<leader>e", execute(function() return { toggle = true, dir = util.root() } end), { desc = "Explorer NeoTree (Root Dir)" })
+vim.keymap.set("n", "<leader>E", execute(function() return { toggle = true, dir = vim.uv.cwd() } end), { desc = "Explorer NeoTree (cwd)" })
 vim.keymap.set("n", "<leader>ge", execute(function() return { source = "git_status", toggle = true } end), { desc = "Git Explorer" })
-vim.keymap.set("n", "<leader>be", execute(function() return { source = "buffers", toggle = true } end), { desc = "Buffer Explorer" })
 -- stylua: ignore end

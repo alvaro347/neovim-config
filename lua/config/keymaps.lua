@@ -1,28 +1,73 @@
--- Keymaps, loaded from init.lua after all plugins; plugin keymaps live next to the plugin in
--- lua/plugins/<plugin>.lua. The first block is LazyVim's layout, the second block is our own.
+-- Shortcuts for Neovim's own functions, loaded from init.lua after all plugins. A plugin's shortcuts live
+-- in its file, lua/plugins/<plugin>.lua. Neovim's defaults: :h default-mappings.
 
 local map = vim.keymap.set
 
----------------------------------------------------------------------------
--- Defaults inherited from LazyVim
----------------------------------------------------------------------------
+-- Moving ------------------------------------------------------------------------------------------------
 
--- better up/down
+-- by screen line in wrapped text
 map({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { desc = "Down", expr = true, silent = true })
 map({ "n", "x" }, "<Down>", "v:count == 0 ? 'gj' : 'j'", { desc = "Down", expr = true, silent = true })
 map({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { desc = "Up", expr = true, silent = true })
 map({ "n", "x" }, "<Up>", "v:count == 0 ? 'gk' : 'k'", { desc = "Up", expr = true, silent = true })
 
--- Move to window using the <ctrl> hjkl keys
+-- n always searches down and N up (:h v:searchforward), centered in Normal mode
+map("n", "n", "'Nn'[v:searchforward].'zzzv'", { expr = true, desc = "Next Search Result" })
+map({ "x", "o" }, "n", "'Nn'[v:searchforward]", { expr = true, desc = "Next Search Result" })
+map("n", "N", "'nN'[v:searchforward].'zzzv'", { expr = true, desc = "Prev Search Result" })
+map({ "x", "o" }, "N", "'nN'[v:searchforward]", { expr = true, desc = "Prev Search Result" })
+
+-- half page, centered
+if vim.fn.has("macunix") == 1 then
+  map("n", "<D-d>", "<C-d>zz", { desc = "Half Page Down (centered)" })
+  map("n", "<D-u>", "<C-u>zz", { desc = "Half Page Up (centered)" })
+else
+  map("n", "<C-d>", "<C-d>zz", { desc = "Half Page Down (centered)" })
+  map("n", "<C-u>", "<C-u>zz", { desc = "Half Page Up (centered)" })
+end
+
+-- Windows and files -------------------------------------------------------------------------------------
+
 for key, dir in pairs({ h = "Left", j = "Lower", k = "Upper", l = "Right" }) do
   map("n", "<C-" .. key .. ">", "<C-w>" .. key, { desc = "Go to " .. dir .. " Window" })
 end
 
--- Resize window using <ctrl> arrow keys
 map("n", "<C-Up>", "<cmd>resize +2<cr>", { desc = "Increase Window Height" })
 map("n", "<C-Down>", "<cmd>resize -2<cr>", { desc = "Decrease Window Height" })
 map("n", "<C-Left>", "<cmd>vertical resize -2<cr>", { desc = "Decrease Window Width" })
 map("n", "<C-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase Window Width" })
+
+map("n", "<leader>-", "<C-W>s", { desc = "Split Window Below" })
+map("n", "<leader>|", "<C-W>v", { desc = "Split Window Right" })
+map("n", "<leader>wd", "<C-W>c", { desc = "Delete Window" })
+
+map("n", "<leader>fn", "<cmd>enew<cr>", { desc = "New File" })
+
+-- Folder of the current file in Neovim's directory browser (:h dir: <CR> opens, - goes up); again: back to the file
+map("n", "<leader>pv", function()
+  return vim.bo.filetype == "directory" and "<C-^>" or "<Plug>(nvim-dir-up)"
+end, { expr = true, remap = true, desc = "Folder View Toggle" })
+-- Folders are listed buffers: unlist them, or bufferline shows every visited one
+vim.api.nvim_create_autocmd("User", {
+  group = vim.api.nvim_create_augroup("user_dir_unlisted", { clear = true }),
+  pattern = "DirReadPost",
+  callback = function(ev)
+    vim.bo[ev.buf].buflisted = false
+  end,
+})
+
+-- Editing -----------------------------------------------------------------------------------------------
+
+-- Escape also clears search highlights, stops a snippet and, in Normal mode, removes the extra cursors
+-- (:h multicursor; gQ brings them back). Neovim's own key for that, <C-l>, moves windows here.
+map({ "i", "n", "s" }, "<esc>", function()
+  vim.cmd("noh")
+  vim.snippet.stop()
+  if vim.fn.mode() == "n" then
+    vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
+  end
+  return "<esc>"
+end, { expr = true, desc = "Escape, clear highlights and cursors" })
 
 -- Move [count] lines down/up and reindent; a selection at the buffer's edge just stays selected (the
 -- plain ":move" fails there with E16 and drops it). "x", not "v": in Select mode typed keys replace it.
@@ -44,135 +89,6 @@ map("i", "<A-k>", "<esc><cmd>m .-2<cr>==gi", { desc = "Move Up" })
 map("x", "<A-j>", move_selection(true), { expr = true, desc = "Move Down" })
 map("x", "<A-k>", move_selection(false), { expr = true, desc = "Move Up" })
 
--- buffers (<S-h>/<S-l>/[b/]b and <leader>bd/bo/bi are defined by bufferline.lua / snacks.lua)
-map("n", "<leader>bb", "<cmd>e #<cr>", { desc = "Switch to Other Buffer" })
-map("n", "<leader>`", "<cmd>e #<cr>", { desc = "Switch to Other Buffer" })
-map("n", "<leader>bD", "<cmd>bd<cr>", { desc = "Delete Buffer and Window" })
-
--- Escape also clears search highlights, stops a snippet and, in Normal mode, removes the extra cursors
--- (:h multicursor; gQ brings them back). Neovim's own key for that, <C-l>, moves windows here.
-map({ "i", "n", "s" }, "<esc>", function()
-  vim.cmd("noh")
-  vim.snippet.stop()
-  if vim.fn.mode() == "n" then
-    vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
-  end
-  return "<esc>"
-end, { expr = true, desc = "Escape, clear highlights and cursors" })
-
--- Clear search, diff update and redraw (Neovim's default <C-l>, which moves windows here)
-map(
-  "n",
-  "<leader>ur",
-  "<Cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-L><CR>",
-  { desc = "Redraw / Clear hlsearch / Diff Update" }
-)
-
--- https://github.com/mhinz/vim-galore#saner-behavior-of-n-and-n
--- (also keeps the cursor in the middle of the screen)
-map("n", "n", "'Nn'[v:searchforward].'zzzv'", { expr = true, desc = "Next Search Result" })
-map({ "x", "o" }, "n", "'Nn'[v:searchforward]", { expr = true, desc = "Next Search Result" })
-map("n", "N", "'nN'[v:searchforward].'zzzv'", { expr = true, desc = "Prev Search Result" })
-map({ "x", "o" }, "N", "'nN'[v:searchforward]", { expr = true, desc = "Prev Search Result" })
-
--- Add undo break-points
-map("i", ",", ",<c-g>u")
-map("i", ".", ".<c-g>u")
-map("i", ";", ";<c-g>u")
-
--- save file (replaces Neovim's insert-mode <C-s> signature help: blink's <C-k>, plugins/blink.lua)
-map({ "i", "x", "n", "s" }, "<C-s>", "<cmd>w<cr><esc>", { desc = "Save File" })
-
---keywordprg
-map("n", "<leader>K", "<cmd>norm! K<cr>", { desc = "Keywordprg" })
-
--- better indenting
-map("x", "<", "<gv", { desc = "Indent Left" })
-map("x", ">", ">gv", { desc = "Indent Right" })
-
--- commenting (native gc/gcc; ts-comments supplies commentstrings for embedded languages)
-map("n", "<leader>cc", "gcc", { remap = true, desc = "Comment Line" })
-map("n", "gco", "o<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add Comment Below" })
-map("n", "gcO", "O<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add Comment Above" })
-
--- new file
-map("n", "<leader>fn", "<cmd>enew<cr>", { desc = "New File" })
-
--- location list
-map("n", "<leader>xl", function()
-  local success, err = pcall(vim.fn.getloclist(0, { winid = 0 }).winid ~= 0 and vim.cmd.lclose or vim.cmd.lopen)
-  if not success and err then
-    vim.notify(err, vim.log.levels.ERROR)
-  end
-end, { desc = "Location List" })
-
--- quickfix list
-map("n", "<leader>xq", function()
-  local success, err = pcall(vim.fn.getqflist({ winid = 0 }).winid ~= 0 and vim.cmd.cclose or vim.cmd.copen)
-  if not success and err then
-    vim.notify(err, vim.log.levels.ERROR)
-  end
-end, { desc = "Quickfix List" })
-
--- [q / ]q are defined by trouble.lua (fall back to cprev/cnext when trouble is closed)
-
--- diagnostic: ]d/[d are Neovim's defaults; plugins/lsp.lua opens the float after every jump
-local function diagnostic_goto(next, severity)
-  return function()
-    vim.diagnostic.jump({ count = (next and 1 or -1) * vim.v.count1, severity = vim.diagnostic.severity[severity] })
-  end
-end
-map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
-map("n", "]e", diagnostic_goto(true, "ERROR"), { desc = "Next Error" })
-map("n", "[e", diagnostic_goto(false, "ERROR"), { desc = "Prev Error" })
-map("n", "]w", diagnostic_goto(true, "WARN"), { desc = "Next Warning" })
-map("n", "[w", diagnostic_goto(false, "WARN"), { desc = "Prev Warning" })
-
--- quit
-map("n", "<leader>qq", "<cmd>qa<cr>", { desc = "Quit All" })
-
--- highlights under cursor
-map("n", "<leader>ui", vim.show_pos, { desc = "Inspect Pos" })
-map("n", "<leader>uI", function()
-  vim.treesitter.inspect_tree()
-  vim.api.nvim_input("I")
-end, { desc = "Inspect Tree" })
-
--- windows
-map("n", "<leader>-", "<C-W>s", { desc = "Split Window Below", remap = true })
-map("n", "<leader>|", "<C-W>v", { desc = "Split Window Right", remap = true })
-map("n", "<leader>wd", "<C-W>c", { desc = "Delete Window", remap = true })
-
--- tabs
-map("n", "<leader><tab>l", "<cmd>tablast<cr>", { desc = "Last Tab" })
-map("n", "<leader><tab>o", "<cmd>tabonly<cr>", { desc = "Close Other Tabs" })
-map("n", "<leader><tab>f", "<cmd>tabfirst<cr>", { desc = "First Tab" })
-map("n", "<leader><tab><tab>", "<cmd>tabnew<cr>", { desc = "New Tab" })
-map("n", "<leader><tab>]", "<cmd>tabnext<cr>", { desc = "Next Tab" })
-map("n", "<leader><tab>d", "<cmd>tabclose<cr>", { desc = "Close Tab" })
-map("n", "<leader><tab>[", "<cmd>tabprevious<cr>", { desc = "Previous Tab" })
-
----------------------------------------------------------------------------
--- Own keymaps
----------------------------------------------------------------------------
-
--- Folder of the current file in Neovim's directory browser (:h dir: <CR> opens, - goes up); again: back to the file
-map("n", "<leader>pv", function()
-  return vim.bo.filetype == "directory" and "<C-^>" or "<Plug>(nvim-dir-up)"
-end, { expr = true, remap = true, desc = "Folder View Toggle" })
--- Folders are listed buffers: unlist them, or bufferline shows every visited one
-vim.api.nvim_create_autocmd("User", {
-  group = vim.api.nvim_create_augroup("user_dir_unlisted", { clear = true }),
-  pattern = "DirReadPost",
-  callback = function(ev)
-    vim.bo[ev.buf].buflisted = false
-  end,
-})
-
--- Move selected lines up and down with J and K
-map("x", "J", move_selection(true), { expr = true, desc = "Move Selection Down" })
-map("x", "K", move_selection(false), { expr = true, desc = "Move Selection Up" })
-
 -- J joins lines without moving the cursor ([count] still joins that many lines)
 map("n", "J", function()
   local view = vim.fn.winsaveview()
@@ -183,29 +99,33 @@ map("n", "J", function()
   end
 end, { desc = "Join Lines (keep cursor)" })
 
--- Keep cursor in the middle when jumping half page
-if vim.fn.has("macunix") == 1 then
-  map("n", "<D-d>", "<C-d>zz", { desc = "Half Page Down (centered)" })
-  map("n", "<D-u>", "<C-u>zz", { desc = "Half Page Up (centered)" })
-else
-  map("n", "<C-d>", "<C-d>zz", { desc = "Half Page Down (centered)" })
-  map("n", "<C-u>", "<C-u>zz", { desc = "Half Page Up (centered)" })
-end
+-- keep the selection after indenting
+map("x", "<", "<gv", { desc = "Indent Left" })
+map("x", ">", ">gv", { desc = "Indent Right" })
 
--- Yank to clipboard (plain y does the same while 'clipboard' is unnamedplus)
-map({ "n", "x" }, "<leader>y", [["+y]], { desc = "Yank to Clipboard" })
-map("n", "<leader>Y", [["+Y]], { desc = "Yank Line to Clipboard" })
+-- grow/shrink the selection by syntax node (native an/in)
+map("x", "+", "an", { remap = true, desc = "Grow Selection" })
+map("x", "-", "in", { remap = true, desc = "Shrink Selection" })
 
--- Paste over a selection without yanking it (native visual P; "_dP misplaced it at end of line)
-map("x", "<leader>p", "P", { desc = "Paste without Yanking" })
+map("n", "<leader>cc", "gcc", { remap = true, desc = "Comment Line" })
 
--- Color picker (ccc.nvim)
-map("n", "<leader>cp", vim.cmd.CccPick, { desc = "Color Picker" })
+-- undo break-points
+map("i", ",", ",<c-g>u")
+map("i", ".", ".<c-g>u")
+map("i", ";", ";<c-g>u")
 
--- Rename type / symbol
+-- Code (LSP and diagnostics) ----------------------------------------------------------------------------
+
+map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
 map("n", "<leader>R", vim.lsp.buf.rename, { desc = "LSP Rename" })
+map("n", "<leader>cA", function()
+  vim.lsp.buf.code_action({ apply = true, context = { only = { "source" }, diagnostics = {} } })
+end, { desc = "Source Action" })
 
--- Ripgrep for searching inside files
-map("n", "<leader>fa", function()
-  require("fzf-lua").grep()
-end, { desc = "Grep (prompt)", silent = true })
+-- only with a language server: elsewhere gD stays Neovim's text search
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = vim.api.nvim_create_augroup("user_lsp_keymaps", { clear = true }),
+  callback = function(ev)
+    map("n", "gD", vim.lsp.buf.declaration, { buf = ev.buf, desc = "Goto Declaration" })
+  end,
+})

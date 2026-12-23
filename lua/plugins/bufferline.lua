@@ -1,4 +1,4 @@
--- bufferline: buffer tabs at the top (<S-h>/<S-l> to cycle, <leader>b* to manage).
+-- bufferline: buffer tabs at the top (<S-h>/<S-l> to cycle, <leader>bp/bP to pin).
 local pack = require("config.pack")
 pack.add({ "akinsho/bufferline.nvim" })
 
@@ -27,14 +27,9 @@ local map = vim.keymap.set
 -- stylua: ignore start
 map("n", "<leader>bp", "<Cmd>BufferLineTogglePin<CR>", { desc = "Toggle Pin" })
 map("n", "<leader>bP", "<Cmd>BufferLineGroupClose ungrouped<CR>", { desc = "Delete Non-Pinned Buffers" })
-map("n", "<leader>br", "<Cmd>BufferLineCloseRight<CR>", { desc = "Delete Buffers to the Right" })
-map("n", "<leader>bl", "<Cmd>BufferLineCloseLeft<CR>", { desc = "Delete Buffers to the Left" })
 map("n", "<S-h>", "<cmd>BufferLineCyclePrev<cr>", { desc = "Prev Buffer" })
 map("n", "<S-l>", "<cmd>BufferLineCycleNext<cr>", { desc = "Next Buffer" })
 -- one step per count: cycle(n) jumps to the first/last buffer when n steps past the end
 map("n", "[b", function() for _ = 1, vim.v.count1 do require("bufferline").cycle(-1) end end, { desc = "Prev Buffer" })
 map("n", "]b", function() for _ = 1, vim.v.count1 do require("bufferline").cycle(1) end end, { desc = "Next Buffer" })
-map("n", "[B", "<cmd>BufferLineMovePrev<cr>", { desc = "Move buffer prev" })
-map("n", "]B", "<cmd>BufferLineMoveNext<cr>", { desc = "Move buffer next" })
-map("n", "<leader>bj", "<cmd>BufferLinePick<cr>", { desc = "Pick Buffer" })
 -- stylua: ignore end

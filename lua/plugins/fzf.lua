@@ -125,15 +125,11 @@ fzf.register_ui_select(ui_select)
 
 local map = vim.keymap.set
 -- stylua: ignore start
-map("n", "<leader>,", "<cmd>FzfLua buffers sort_mru=true sort_lastused=true<cr>", { desc = "Switch Buffer" })
-map("n", "<leader>/", pick("live_grep"), { desc = "Grep (Root Dir)" })
-map("n", "<leader>:", "<cmd>FzfLua command_history<cr>", { desc = "Command History" })
 map("n", "<leader><space>", pick("files"), { desc = "Find Files (Root Dir)" })
 -- find
+map("n", "<leader>fa", "<cmd>FzfLua grep<cr>", { desc = "Grep (prompt)" })
 map("n", "<leader>fb", "<cmd>FzfLua buffers sort_mru=true sort_lastused=true<cr>", { desc = "Buffers" })
-map("n", "<leader>fB", "<cmd>FzfLua buffers<cr>", { desc = "Buffers (all)" })
 map("n", "<leader>fc", pick("files", { cwd = vim.fn.stdpath("config") }), { desc = "Find Config File" })
-map("n", "<leader>ff", pick("files"), { desc = "Find Files (Root Dir)" })
 map("n", "<leader>fF", pick("files", { root = false }), { desc = "Find Files (cwd)" })
 map("n", "<leader>fg", "<cmd>FzfLua git_files<cr>", { desc = "Find Files (git-files)" })
 map("n", "<leader>fr", "<cmd>FzfLua oldfiles<cr>", { desc = "Recent" })
@@ -141,7 +137,7 @@ map("n", "<leader>fR", pick("oldfiles", { root = false, cwd_only = true }), { de
 -- git
 map("n", "<leader>gc", "<cmd>FzfLua git_commits<CR>", { desc = "Commits" })
 map("n", "<leader>gd", "<cmd>FzfLua git_diff<cr>", { desc = "Git Diff (files)" })
-map("n", "<leader>gl", "<cmd>FzfLua git_commits<CR>", { desc = "Commits" })
+map("n", "<leader>gf", "<cmd>FzfLua git_bcommits<cr>", { desc = "Git Current File History" })
 map("n", "<leader>gs", "<cmd>FzfLua git_status<CR>", { desc = "Status" })
 map("n", "<leader>gS", "<cmd>FzfLua git_stash<cr>", { desc = "Git Stash" })
 -- search
@@ -172,3 +168,12 @@ map("n", "<leader>uC", pick("colorschemes"), { desc = "Colorscheme with Preview"
 map("n", "<leader>ss", function() fzf.lsp_document_symbols({ regex_filter = symbols_filter }) end, { desc = "Goto Symbol" })
 map("n", "<leader>sS", function() fzf.lsp_live_workspace_symbols({ regex_filter = symbols_filter }) end, { desc = "Goto Symbol (Workspace)" })
 -- stylua: ignore end
+
+-- only with a language server: elsewhere gd stays Neovim's text search
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = vim.api.nvim_create_augroup("user_fzf_lsp", { clear = true }),
+  callback = function(ev)
+    map("n", "gd", "<cmd>FzfLua lsp_definitions jump1=true ignore_current_line=true<cr>", { buf = ev.buf, desc = "Goto Definition" })
+    map("n", "grr", "<cmd>FzfLua lsp_references jump1=true ignore_current_line=true<cr>", { buf = ev.buf, desc = "References" })
+  end,
+})

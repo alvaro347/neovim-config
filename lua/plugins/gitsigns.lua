@@ -1,4 +1,4 @@
--- gitsigns: git signs in the gutter, hunk navigation/staging (<leader>gh*), blame.
+-- gitsigns: git signs in the gutter, hunk navigation/staging (]h/[h, <leader>gh*), blame (<leader>gb, <leader>gl).
 local pack = require("config.pack")
 pack.add({ "lewis6991/gitsigns.nvim" })
 
@@ -36,10 +36,9 @@ require("gitsigns").setup({
     map({ "n", "x" }, "<leader>ghs", ":Gitsigns stage_hunk<CR>", "Stage Hunk")
     map({ "n", "x" }, "<leader>ghr", ":Gitsigns reset_hunk<CR>", "Reset Hunk")
     map("n", "<leader>ghS", gs.stage_buffer, "Stage Buffer")
-    map("n", "<leader>ghu", gs.stage_hunk, "Unstage Hunk (stage_hunk toggles)")
     map("n", "<leader>ghR", gs.reset_buffer, "Reset Buffer")
     map("n", "<leader>ghp", gs.preview_hunk_inline, "Preview Hunk Inline")
-    map("n", "<leader>ghb", function() gs.blame_line({ full = true }) end, "Blame Line")
+    map("n", "<leader>gb", function() gs.blame_line({ full = true }) end, "Git Blame Line")
     map("n", "<leader>ghB", function() gs.blame() end, "Blame Buffer")
     map("n", "<leader>ghd", gs.diffthis, "Diff This")
     map("n", "<leader>ghD", function() gs.diffthis("~") end, "Diff This ~")
@@ -49,16 +48,6 @@ require("gitsigns").setup({
 })
 
 Snacks.toggle({
-  name = "Git Signs",
-  get = function()
-    return require("gitsigns.config").config.signcolumn
-  end,
-  set = function(state)
-    require("gitsigns").toggle_signs(state)
-  end,
-}):map("<leader>uG")
-
-Snacks.toggle({
   name = "Line Blame",
   get = function()
     return require("gitsigns.config").config.current_line_blame
@@ -66,7 +55,7 @@ Snacks.toggle({
   set = function(state)
     require("gitsigns").toggle_current_line_blame(state)
   end,
-}):map("<leader>uB")
+}):map("<leader>gl")
 
 Snacks.toggle({
   name = "Word Diff",
@@ -76,4 +65,4 @@ Snacks.toggle({
   set = function(state)
     require("gitsigns").toggle_word_diff(state)
   end,
-}):map("<leader>uW")
+}):map("<leader>gw")

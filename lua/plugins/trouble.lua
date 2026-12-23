@@ -1,4 +1,4 @@
--- trouble: diagnostics / quickfix / LSP symbols panel (<leader>xx, <leader>cs, ...).
+-- trouble: diagnostics panel (<leader>xx, <leader>xX) and the symbol path in the statusline (lualine.lua).
 local pack = require("config.pack")
 pack.add({ "folke/trouble.nvim" })
 
@@ -12,27 +12,6 @@ require("trouble").setup({
   },
 })
 
---- [q/]q: step through the open Trouble list, else through the quickfix list ([count] works there)
-local function jump(dir)
-  return function()
-    local trouble = require("trouble")
-    if trouble.is_open() then
-      trouble[dir]({ skip_groups = true, jump = true })
-    else
-      local ok, err = pcall(vim.cmd["c" .. dir], { count = vim.v.count1 })
-      if not ok then
-        vim.notify(err, vim.log.levels.ERROR)
-      end
-    end
-  end
-end
-
 local map = vim.keymap.set
 map("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Diagnostics (Trouble)" })
 map("n", "<leader>xX", "<cmd>Trouble diagnostics toggle filter.buf=0<cr>", { desc = "Buffer Diagnostics (Trouble)" })
-map("n", "<leader>cs", "<cmd>Trouble symbols toggle<cr>", { desc = "Symbols (Trouble)" })
-map("n", "<leader>cS", "<cmd>Trouble lsp toggle<cr>", { desc = "LSP references/definitions/... (Trouble)" })
-map("n", "<leader>xL", "<cmd>Trouble loclist toggle<cr>", { desc = "Location List (Trouble)" })
-map("n", "<leader>xQ", "<cmd>Trouble qflist toggle<cr>", { desc = "Quickfix List (Trouble)" })
-map("n", "[q", jump("prev"), { desc = "Previous Trouble/Quickfix Item" })
-map("n", "]q", jump("next"), { desc = "Next Trouble/Quickfix Item" })

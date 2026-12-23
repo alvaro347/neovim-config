@@ -1,4 +1,4 @@
--- ccc: color picker / highlighter (<leader>cp -> :CccPick, see keymaps.lua).
+-- ccc: color picker / highlighter (<leader>cp).
 local pack = require("config.pack")
 pack.add({ "uga-rosa/ccc.nvim" })
 
@@ -13,3 +13,5 @@ require("ccc").setup({
     lsp = false,
   },
 })
+
+vim.keymap.set("n", "<leader>cp", "<cmd>CccPick<cr>", { desc = "Color Picker" })

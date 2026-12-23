@@ -8,16 +8,11 @@ pack.later(function()
     spec = {
       {
         mode = { "n", "x" },
-        { "<leader><tab>", group = "tabs" },
         { "<leader>c", group = "code" },
         { "<leader>ci", group = "claude" },
-        { "<leader>d", group = "debug" },
-        { "<leader>dp", group = "profiler" },
         { "<leader>f", group = "file/find" },
         { "<leader>g", group = "git" },
         { "<leader>gh", group = "hunks" },
-        { "<leader>p", group = "netrw", mode = "n" },
-        { "<leader>q", group = "quit" },
         { "<leader>s", group = "search" },
         { "<leader>u", group = "ui" },
         { "<leader>x", group = "diagnostics/quickfix" },
@@ -46,10 +41,3 @@ pack.later(function()
     },
   })
 end)
-
-vim.keymap.set("n", "<leader>?", function()
-  require("which-key").show({ global = false })
-end, { desc = "Buffer Keymaps (which-key)" })
-vim.keymap.set("n", "<c-w><space>", function()
-  require("which-key").show({ keys = "<c-w>", loop = true })
-end, { desc = "Window Hydra Mode (which-key)" })
