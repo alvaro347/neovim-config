@@ -43,27 +43,30 @@ map("n", "<leader>wd", "<C-W>c", { desc = "Delete Window" })
 
 map("n", "<leader>fn", "<cmd>enew<cr>", { desc = "New File" })
 
--- netrw in the file's folder; pressed again: back to where it was opened from
+-- netrw in the file's folder (<F1>: its keys); pressed again: back to the file
+vim.g.netrw_altfile = 1 -- <C-^> in netrw returns to the file, not to the previous folder
 map("n", "<leader>pv", function()
   if vim.bo.filetype ~= "netrw" then
-    vim.w.netrw_from = vim.api.nvim_get_current_buf()
-    vim.cmd.Explore()
-    return
+    return "<cmd>Explore<cr>"
   end
-  local from = vim.w.netrw_from
-  if from and from ~= vim.api.nvim_get_current_buf() and vim.api.nvim_buf_is_valid(from) then
-    vim.cmd.buffer(from)
-  else
-    vim.cmd.enew() -- opened from an empty buffer or the dashboard
-  end
-end, { desc = "Netrw Toggle" })
+  return vim.fn.bufnr("#") > 0 and "<C-^>" or "<cmd>enew<cr>"
+end, { expr = true, desc = "Netrw Toggle" })
 
--- `nvim <dir>` and :e <dir> open Neovim's own viewer (:h dir) in listed buffers: unlist them for bufferline
+-- `nvim <dir>` and :e <dir> open Neovim's own viewer (:h dir). Keep its folders out of bufferline, and drop the
+-- folder it sets as current directory (after this event): pickers would open files relative to it.
 vim.api.nvim_create_autocmd("User", {
-  group = vim.api.nvim_create_augroup("user_dir_unlisted", { clear = true }),
+  group = vim.api.nvim_create_augroup("user_dir", { clear = true }),
   pattern = "DirReadPost",
   callback = function(ev)
     vim.bo[ev.buf].buflisted = false
+    vim.bo[ev.buf].bufhidden = "delete"
+    vim.schedule(function()
+      if vim.api.nvim_buf_is_valid(ev.buf) then
+        vim.api.nvim_buf_call(ev.buf, function()
+          vim.cmd("bcd!")
+        end)
+      end
+    end)
   end,
 })
 

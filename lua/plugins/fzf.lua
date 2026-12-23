@@ -95,7 +95,7 @@ local function ui_select(fzf_opts, items)
 end
 
 -- fzf-lua's "default" profile minus "hide", whose <Esc> only hid the picker and left fzf running (a hidden
--- vim.ui.select, e.g. <leader>ca's code actions, never calls back). <Esc> aborts; :FzfLua resume reruns the
+-- vim.ui.select, e.g. gra's code actions, never calls back). <Esc> aborts; :FzfLua resume reruns the
 -- last picker with its query.
 fzf.setup({
   "border-fused", -- titles, fused borders

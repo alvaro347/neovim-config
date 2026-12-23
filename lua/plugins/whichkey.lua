@@ -15,7 +15,7 @@ pack.later(function()
         { "<leader>gh", group = "hunks" },
         { "<leader>s", group = "search" },
         { "<leader>u", group = "ui" },
-        { "<leader>x", group = "diagnostics/quickfix" },
+        { "<leader>x", group = "diagnostics" },
         { "[", group = "prev" },
         { "]", group = "next" },
         { "g", group = "goto" },

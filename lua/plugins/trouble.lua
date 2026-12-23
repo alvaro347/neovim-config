@@ -4,13 +4,7 @@ pack.add({ "folke/trouble.nvim" })
 
 -- setup() must run before anything requires a trouble.sources.* module (fzf.lua does),
 -- otherwise the sources register their modes into a config that setup() then replaces.
-require("trouble").setup({
-  modes = {
-    lsp = {
-      win = { position = "right" },
-    },
-  },
-})
+require("trouble").setup({})
 
 local map = vim.keymap.set
 map("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Diagnostics (Trouble)" })

@@ -1,3 +1,3 @@
--- vim-fugitive: :Git commands. (Was listed in the old lazy.lua but never actually installed.)
+-- vim-fugitive: :Git commands.
 local pack = require("config.pack")
 pack.add({ "tpope/vim-fugitive" })
