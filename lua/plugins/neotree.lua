@@ -21,7 +21,7 @@ local function setup()
     filesystem = {
       bind_to_cwd = false,
       follow_current_file = { enabled = true },
-      -- directories stay with Neovim's directory browser (:h dir; <leader>pv, `nvim <dir>`, :e <dir>): the default
+      -- directories stay with Neovim's viewer (:h dir; `nvim <dir>`, :e <dir>) and netrw (<leader>pv): the default
       -- hijack swaps any buffer named after a directory for the tree
       hijack_netrw_behavior = "disabled",
       use_libuv_file_watcher = true,

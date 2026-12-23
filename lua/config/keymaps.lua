@@ -43,11 +43,22 @@ map("n", "<leader>wd", "<C-W>c", { desc = "Delete Window" })
 
 map("n", "<leader>fn", "<cmd>enew<cr>", { desc = "New File" })
 
--- Folder of the current file in Neovim's directory browser (:h dir: <CR> opens, - goes up); again: back to the file
+-- netrw in the file's folder; pressed again: back to where it was opened from
 map("n", "<leader>pv", function()
-  return vim.bo.filetype == "directory" and "<C-^>" or "<Plug>(nvim-dir-up)"
-end, { expr = true, remap = true, desc = "Folder View Toggle" })
--- Folders are listed buffers: unlist them, or bufferline shows every visited one
+  if vim.bo.filetype ~= "netrw" then
+    vim.w.netrw_from = vim.api.nvim_get_current_buf()
+    vim.cmd.Explore()
+    return
+  end
+  local from = vim.w.netrw_from
+  if from and from ~= vim.api.nvim_get_current_buf() and vim.api.nvim_buf_is_valid(from) then
+    vim.cmd.buffer(from)
+  else
+    vim.cmd.enew() -- opened from an empty buffer or the dashboard
+  end
+end, { desc = "Netrw Toggle" })
+
+-- `nvim <dir>` and :e <dir> open Neovim's own viewer (:h dir) in listed buffers: unlist them for bufferline
 vim.api.nvim_create_autocmd("User", {
   group = vim.api.nvim_create_augroup("user_dir_unlisted", { clear = true }),
   pattern = "DirReadPost",
