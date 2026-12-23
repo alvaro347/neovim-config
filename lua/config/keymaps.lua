@@ -49,12 +49,16 @@ map("n", "<leader>bb", "<cmd>e #<cr>", { desc = "Switch to Other Buffer" })
 map("n", "<leader>`", "<cmd>e #<cr>", { desc = "Switch to Other Buffer" })
 map("n", "<leader>bD", "<cmd>bd<cr>", { desc = "Delete Buffer and Window" })
 
--- Clear search and stop snippet on escape
+-- Escape also clears search highlights, stops a snippet and, in Normal mode, removes the extra cursors
+-- (:h multicursor; gQ brings them back). Neovim's own key for that, <C-l>, moves windows here.
 map({ "i", "n", "s" }, "<esc>", function()
   vim.cmd("noh")
   vim.snippet.stop()
+  if vim.fn.mode() == "n" then
+    vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
+  end
   return "<esc>"
-end, { expr = true, desc = "Escape and Clear hlsearch" })
+end, { expr = true, desc = "Escape, clear highlights and cursors" })
 
 -- Clear search, diff update and redraw (Neovim's default <C-l>, which moves windows here)
 map(

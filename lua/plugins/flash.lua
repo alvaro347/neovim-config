@@ -4,7 +4,8 @@ local pack = require("config.pack")
 pack.add({ "folke/flash.nvim" })
 
 pack.later(function()
-  require("flash").setup({})
+  -- native f/t: flash's versions do not work with multiple cursors (:h multicursor)
+  require("flash").setup({ modes = { char = { enabled = false } } })
 end)
 
 local map = vim.keymap.set
