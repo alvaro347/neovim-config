@@ -14,11 +14,18 @@ pack.lazy({ "nvim-flutter/flutter-tools.nvim" }, { ft = "dart" }, function()
 end)
 
 local map = vim.keymap.set
+local device = jit.os == "OSX" and "macos" or jit.os:lower() -- this computer: linux, macos or windows
 
 map("n", "<leader>fuh", "<cmd>FlutterReload<CR>", { desc = "Flutter Hot Reload" })
-map("n", "<leader>fuR", "<cmd>FlutterRun -d winddows<CR>", { desc = "Flutter Run" })
+map("n", "<leader>fuR", "<cmd>FlutterRun -d " .. device .. "<CR>", { desc = "Flutter Run" })
 map("n", "<leader>ful", "<cmd>FlutterLogToggle<CR>", { desc = "Flutter Log Toggle" })
 map("n", "<leader>fur", "<cmd>FlutterRestart<CR>", { desc = "Flutter Hot Restart" })
 map("n", "<leader>fuq", "<cmd>FlutterQuit<CR>", { desc = "Flutter Quit" })
 map("n", "<leader>fud", "<cmd>FlutterOpenDevTools<CR>", { desc = "Flutter Dev Tools" })
-map("n", "<leader>ca", "<cmd>lua vim.lsp.buf.code_action()<CR>", { desc = "Flutter/LSP Code Action" })
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("user_flutter_keys", { clear = true }),
+  pattern = "dart",
+  callback = function(ev)
+    map("n", "<leader>ca", vim.lsp.buf.code_action, { buf = ev.buf, desc = "Flutter/LSP Code Action" })
+  end,
+})
