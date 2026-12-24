@@ -83,6 +83,14 @@ map({ "i", "n", "s" }, "<esc>", function()
   return "<esc>"
 end, { expr = true, desc = "Escape, clear highlights and cursors" })
 
+-- Multicursor: add a cursor here and go to the next match of the selection, or of the word under the
+-- cursor. Again: one more match; n skips one. Then edit as usual (ciw, A, I); <Esc> clears the cursors.
+map("x", "<C-n>", "*N1Qn", { remap = true, desc = "Add Cursor, Next Match" })
+map("n", "<C-n>", function()
+  local ns = vim.api.nvim_create_namespace("nvim.multicursor")
+  return #vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, { limit = 1 }) > 0 and "1Qn" or "*N1Qn"
+end, { expr = true, remap = true, desc = "Add Cursor, Next Match" })
+
 -- Move [count] lines down/up and reindent; a selection at the buffer's edge just stays selected (the
 -- plain ":move" fails there with E16 and drops it). "x", not "v": in Select mode typed keys replace it.
 local function move_selection(down)
