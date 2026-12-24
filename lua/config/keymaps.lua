@@ -83,13 +83,45 @@ map({ "i", "n", "s" }, "<esc>", function()
   return "<esc>"
 end, { expr = true, desc = "Escape, clear highlights and cursors" })
 
--- Multicursor: add a cursor here and go to the next match of the selection, or of the word under the
--- cursor. Again: one more match; n skips one. Then edit as usual (ciw, A, I); <Esc> clears the cursors.
-map("x", "<C-n>", "*N1Qn", { remap = true, desc = "Add Cursor, Next Match" })
-map("n", "<C-n>", function()
+-- Multicursor: add a cursor here and select the next match of the selection, or of the word under the
+-- cursor (same case). Again: one more match; to skip one: <Esc>, n, <C-n>. Then c, d, I or A edits them all.
+map({ "n", "x" }, "<C-n>", function()
+  if vim.v.cascading then
+    return -- Neovim repeats mappings at every cursor; this one places them all itself
+  end
   local ns = vim.api.nvim_create_namespace("nvim.multicursor")
-  return #vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, { limit = 1 }) > 0 and "1Qn" or "*N1Qn"
-end, { expr = true, remap = true, desc = "Add Cursor, Next Match" })
+  local cursors = vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, {})
+  local mode, word = vim.fn.mode(), vim.fn.expand("<cword>")
+  if #cursors == 0 then
+    local text, pat = word, "%s"
+    if mode ~= "n" then
+      text = table.concat(vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = mode }), "\n")
+    elseif vim.fn.match(word, [[^\k\+$]]) == 0 then
+      pat = [[\<%s\>]]
+    end
+    if text == "" then
+      return
+    end
+    vim.fn.setreg("/", [[\C\V]] .. pat:format((vim.fn.escape(text, [[\]]):gsub("\n", [[\n]]))))
+  end
+  -- the cursors must be gone while this one moves, or they move along
+  vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+  if mode ~= "n" then
+    vim.cmd("normal! \27")
+  end
+  local pat = vim.fn.getreg("/")
+  vim.fn.search(pat, "ceW")
+  vim.fn.search(pat, "bcW")
+  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+  vim.fn.search(pat, "w")
+  vim.cmd("normal! zv")
+  cursors[#cursors + 1] = { 0, row - 1, col }
+  for _, c in ipairs(cursors) do
+    vim.api.nvim_buf_set_extmark(0, ns, c[2], c[3], {})
+  end
+  vim.v.hlsearch = 1
+  vim.api.nvim_feedkeys("gn", "ni", false) -- typed, not :normal, so it selects at every cursor
+end, { desc = "Add Cursor, Next Match" })
 
 -- Move [count] lines down/up and reindent; a selection at the buffer's edge just stays selected (the
 -- plain ":move" fails there with E16 and drops it). "x", not "v": in Select mode typed keys replace it.
